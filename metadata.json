@@ -1,0 +1,6 @@
+{
+  "name": "SPL Builder",
+  "description": "Rewrites a reference main.spl binary with a .roz timetable file, target year, relief title, and timestamped .rox archive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
