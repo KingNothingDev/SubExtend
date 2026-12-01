@@ -242,7 +242,7 @@ export default function App() {
                   id="heading-timetable"
                   className="font-display text-base font-semibold text-slate-900 dark:text-slate-100"
                 >
-                  Timetable file
+                  Set SPL File
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-3.5">
