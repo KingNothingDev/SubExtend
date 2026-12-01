@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import {
   type ParsedRef,
@@ -38,6 +38,10 @@ export function ByteLedger({
   const [hexQuery, setHexQuery] = useState<string>('0x07E9');
   const [searchTarget, setSearchTarget] = useState<'ref' | 'uploaded'>('ref');
 
+  useEffect(() => {
+    setSearchTarget(uploadedSpl ? 'uploaded' : 'ref');
+  }, [uploadedSpl]);
+
   const sourceYear =
     uploadedSpl && uploadedSpl.bytes.length >= 0x20
       ? new DataView(
@@ -54,7 +58,7 @@ export function ByteLedger({
     {
       id: 'year',
       label: 'Year',
-      location: 'offset 0x1C · 4-byte uint32 LE (year - 1)',
+      location: 'offset 0x001C (byte 28) · 4-byte uint32 LE',
       was: `${sourceYear + 1} -> ${formatHexOffset(sourceYear)} (${formatUint32LEHex(sourceYear)})`,
       now: `${plan.year} -> ${formatHexOffset(plan.splYear)} (${formatUint32LEHex(plan.splYear)})`,
       changed: plan.splYear !== sourceYear,
@@ -222,8 +226,8 @@ export function ByteLedger({
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400">
                 <th className="py-2.5 px-4 font-medium">Region</th>
-                <th className="py-2.5 px-4 font-medium">Ref Range</th>
-                <th className="py-2.5 px-4 font-medium text-right">Ref Bytes</th>
+                <th className="py-2.5 px-4 font-medium">Offset Range</th>
+                <th className="py-2.5 px-4 font-medium text-right">Original Bytes</th>
                 <th className="py-2.5 px-4 font-medium text-right">New Bytes</th>
                 <th className="py-2.5 px-4 font-medium">Encoding</th>
               </tr>

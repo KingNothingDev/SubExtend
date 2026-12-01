@@ -15,7 +15,6 @@ import {
   formatUint32LEHex,
   parseRef,
   triggerBlobDownload,
-  validateName,
 } from './lib/splCore';
 
 interface RozFileState {
@@ -43,12 +42,10 @@ export default function App() {
 
   const [yearInput, setYearInput] = useState<string>(String(builtInRef.year + 1));
   const [appliedYear, setAppliedYear] = useState<number>(builtInRef.year + 1);
-  const [tsVal, setTsVal] = useState<string>(() =>
-    String(Math.floor(Date.now() / 1000)),
-  );
   const [msg, setMsg] = useState<StatusMessage | null>(null);
 
   const rozInputRef = useRef<HTMLInputElement>(null);
+  const hasCustomYearRef = useRef<boolean>(false);
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -61,45 +58,40 @@ export default function App() {
     }
   };
 
+  const sourceYear = useMemo(() => {
+    if (roz && roz.bytes.length >= 0x20) {
+      return new DataView(
+        roz.bytes.buffer,
+        roz.bytes.byteOffset,
+        roz.bytes.byteLength,
+      ).getUint32(0x1c, true);
+    }
+    return parsedRef.year;
+  }, [roz, parsedRef.year]);
+
   const plan = useMemo(() => {
-    const base = roz ? roz.name.slice(0, -4) : '';
     return {
       year: appliedYear,
       splYear: appliedYear - 1,
       title: parsedRef.titleText,
-      roxName: roz ? `${tsVal}_${base}.rox` : '',
+      roxName: '',
       rozName: roz ? roz.name : '',
     };
-  }, [appliedYear, parsedRef.titleText, tsVal, roz]);
+  }, [appliedYear, parsedRef.titleText, roz]);
 
   const typedYear = parseInt(yearInput, 10);
   const isYearPending = Number.isNaN(typedYear) || typedYear !== appliedYear;
 
-  const problems = useMemo(() => {
-    const errs: string[] = [];
-    const titleErr = validateName(plan.title, 'The relief title', false);
-    if (titleErr) errs.push(titleErr);
-    if (roz) {
-      const splErr = validateName(plan.rozName, 'The .spl file name', true);
-      if (splErr) errs.push(splErr);
-      const roxErr = validateName(plan.roxName, 'The .rox name', true);
-      if (roxErr) errs.push(roxErr);
-    }
-    return errs;
-  }, [plan, roz]);
-
   const previewOutputSize = useMemo(() => {
-    if (!roz || problems.length > 0) return null;
+    if (!roz) return null;
     return roz.bytes.length;
-  }, [roz, problems.length]);
+  }, [roz]);
 
   const downloadDisabledReason = !roz
     ? 'Add a .spl file first.'
     : isYearPending
       ? 'Press Extend Year first.'
-      : problems.length > 0
-        ? problems[0]
-        : '';
+      : '';
 
   const handleRozFile = async (file: File | undefined) => {
     if (!file) return;
@@ -122,7 +114,16 @@ export default function App() {
       name: file.name.replace(/\.spl$/i, '.spl'),
       bytes,
     });
-    setTsVal(String(Math.floor(Date.now() / 1000)));
+    const uploadedYearRaw = new DataView(
+      bytes.buffer,
+      bytes.byteOffset,
+      bytes.byteLength,
+    ).getUint32(0x1c, true);
+    if (!hasCustomYearRef.current && uploadedYearRaw >= 1900 && uploadedYearRaw <= 2099) {
+      const nextDisplayYear = uploadedYearRaw + 1;
+      setYearInput(String(nextDisplayYear));
+      setAppliedYear(nextDisplayYear);
+    }
     setMsg(null);
   };
 
@@ -135,10 +136,11 @@ export default function App() {
       });
       return;
     }
+    hasCustomYearRef.current = true;
     const stored = y - 1;
     setAppliedYear(y);
     setMsg({
-      text: `Year set to ${y}. Offset 0x1C in main.spl will store ${formatHexOffset(stored)} (${formatUint32LEHex(stored)}).`,
+      text: `Year set to ${y}. Offset 0x001C (byte 28) in main.spl will store ${formatHexOffset(stored)} (${formatUint32LEHex(stored)}).`,
       kind: 'ok',
     });
   };
@@ -151,9 +153,13 @@ export default function App() {
       plan.splYear,
       true,
     );
+    let diffBytes = 0;
+    for (let i = 0; i < out.length; i++) {
+      if (out[i] !== roz.bytes[i]) diffBytes++;
+    }
     triggerBlobDownload('main.spl', out, 'application/octet-stream');
     setMsg({
-      text: `Saved main.spl with ${formatHexOffset(plan.splYear)} (${formatUint32LEHex(plan.splYear)}) at offset 0x1C.`,
+      text: `Saved main.spl (${out.length.toLocaleString('en-US')} bytes): ${diffBytes} byte${diffBytes === 1 ? '' : 's'} changed at 0x001C (${formatUint32LEHex(plan.splYear)}); rest unchanged.`,
       kind: 'ok',
     });
   };
@@ -352,7 +358,7 @@ export default function App() {
                         Pending update
                       </span>
                     </>
-                  ) : plan.splYear !== parsedRef.year ? (
+                  ) : plan.splYear !== sourceYear ? (
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="font-sans font-semibold text-blue-700 dark:text-blue-400">
@@ -386,7 +392,7 @@ export default function App() {
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                All other binary records, teacher tables, and layout headers are copied from the reference unchanged.
+                Only the 4-byte year at offset <span className="font-mono">0x001C</span> (byte 28) is updated inside your uploaded <span className="font-mono">.spl</span> file. Every other byte stays identical.
               </p>
             </div>
 
