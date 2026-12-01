@@ -96,7 +96,7 @@ export default function App() {
   const downloadDisabledReason = !roz
     ? 'Add a .spl file first.'
     : isYearPending
-      ? 'Press Update year first.'
+      ? 'Press Extend Year first.'
       : problems.length > 0
         ? problems[0]
         : '';
@@ -246,7 +246,7 @@ export default function App() {
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-3.5">
-                The filename is written into <span className="font-mono">main.spl</span>. The <span className="font-mono">.rox</span> archive entry is an exact copy of its contents under the new timestamped name.
+                Upload your <span className="font-mono">main.spl</span> file to configure and extend usage. Elimination of date restriction is a virtue.
               </p>
 
               <div
@@ -362,7 +362,7 @@ export default function App() {
                     onClick={applyYear}
                     className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   >
-                    Update year
+                    Extend Year
                   </button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
