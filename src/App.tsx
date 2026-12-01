@@ -170,30 +170,6 @@ export default function App() {
             SPL Builder
           </a>
 
-          <nav
-            aria-label="Sections"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400"
-          >
-            <a
-              href="#timetable"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              Timetable
-            </a>
-            <a
-              href="#parameters"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              Year & Names
-            </a>
-            <a
-              href="#ledger"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              Byte Ledger
-            </a>
-          </nav>
-
           <div className="flex items-center shrink-0">
             <button
               type="button"
